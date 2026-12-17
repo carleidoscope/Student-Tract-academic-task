@@ -7,8 +7,8 @@ public class Task {
     private boolean done;
 
     public Task(String title, LocalDate dueDate) {
-        this.title = title;
-        this.dueDate = dueDate;
+        setTitle(title);
+        setDueDate(dueDate);
         this.done = false;
     }
 
@@ -22,6 +22,20 @@ public class Task {
 
     public boolean isDone() {
         return done;
+    }
+
+    public void setTitle(String title) {
+        if (title == null || title.trim().isEmpty()) {
+            throw new IllegalArgumentException("Title cannot be empty.");
+        }
+        this.title = title.trim();
+    }
+
+    public void setDueDate(LocalDate dueDate) {
+        if (dueDate == null) {
+            throw new IllegalArgumentException("Due date is required.");
+        }
+        this.dueDate = dueDate;
     }
 
     @Override
