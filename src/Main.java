@@ -13,6 +13,10 @@ public class Main {
 
         while (running) {
             System.out.println("\n=== STUDENT TRACKER ===");
+            int dueCount = collectDueSoon().size();
+            if (dueCount > 0) {
+                System.out.println("!! " + dueCount + " item(s) due soon. Choose 7 to see them.");
+            }
             System.out.println("1. Add a subject");
             System.out.println("2. Add a task to a subject");
             System.out.println("3. View subjects and tasks");
@@ -135,6 +139,7 @@ public class Main {
             }
             subject.addTask(task);
             System.out.println("Task added to " + subject.getName() + "!");
+            System.out.println("Total tasks created so far: " + Task.getTotalCreated());
         } catch (DateTimeParseException e) {
             System.out.println("Invalid date. Use the format yyyy-MM-dd.");
         } catch (IllegalArgumentException e) {
@@ -203,19 +208,47 @@ public class Main {
         }
     }
 
-    private static void checkReminders() {
-        System.out.println("\n--- HEADS UP! ---");
-        boolean any = false;
+    // Overloaded: default windows
+    private static ArrayList<Remindable> collectDueSoon() {
+        ArrayList<Remindable> all = new ArrayList<>();
         for (Subject s : subjects) {
-            for (Task t : s.getPendingTasks()) {
-                if (t.isDueSoon()) {
-                    System.out.println(s.getName() + ": " + t);
-                    any = true;
-                }
+            all.addAll(s.getDueSoon());
+        }
+        return all;
+    }
+
+    // Overloaded: custom window
+    private static ArrayList<Remindable> collectDueSoon(int days) {
+        ArrayList<Remindable> all = new ArrayList<>();
+        for (Subject s : subjects) {
+            all.addAll(s.getDueSoon(days));
+        }
+        return all;
+    }
+
+    private static void checkReminders() {
+        System.out.print("Days window (press Enter to use each task's own window): ");
+        String input = scanner.nextLine().trim();
+
+        Integer days = null;
+        if (!input.isEmpty()) {
+            try {
+                days = Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a whole number.");
+                return;
             }
         }
-        if (!any) {
+
+        ArrayList<Remindable> due = (days == null) ? collectDueSoon() : collectDueSoon(days);
+
+        System.out.println("\n--- HEADS UP! ---");
+        if (due.isEmpty()) {
             System.out.println("Nothing due soon. Nice!");
+        } else {
+            for (Remindable r : due) {
+                System.out.println(r.getReminderMessage());
+            }
         }
     }
 }

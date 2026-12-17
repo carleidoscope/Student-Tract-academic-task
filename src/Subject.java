@@ -59,6 +59,26 @@ public class Subject {
         return result;
     }
 
+    public ArrayList<Remindable> getDueSoon() {
+        ArrayList<Remindable> result = new ArrayList<>();
+        for (Task t : tasks) {
+            if (t.isDueSoon()) {
+                result.add(t);
+            }
+        }
+        return result;
+    }
+
+    public ArrayList<Remindable> getDueSoon(int days) {
+        ArrayList<Remindable> result = new ArrayList<>();
+        for (Task t : tasks) {
+            if (t.isDueSoon(days)) {
+                result.add(t);
+            }
+        }
+        return result;
+    }
+
     @Override
     public String toString() {
         return name + " (Teacher: " + teacher + ")";

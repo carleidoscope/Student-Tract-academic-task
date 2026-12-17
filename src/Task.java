@@ -1,17 +1,31 @@
 import java.time.LocalDate;
 
-public class Task {
+public abstract class Task implements Remindable {
 
+    private static int nextId = 1;
+
+    private int id;
     private String title;
     private LocalDate dueDate;
     private boolean done;
-    private String type;
 
-    public Task(String title, LocalDate dueDate, String type) {
+    public Task(String title, LocalDate dueDate) {
         setTitle(title);
         setDueDate(dueDate);
-        this.type = type;
         this.done = false;
+        this.id = nextId++;
+    }
+
+    public abstract String getType();
+
+    public abstract int getReminderDays();
+
+    public static int getTotalCreated() {
+        return nextId - 1;
+    }
+
+    public int getId() {
+        return id;
     }
 
     public String getTitle() {
@@ -24,10 +38,6 @@ public class Task {
 
     public boolean isDone() {
         return done;
-    }
-
-    public String getType() {
-        return type;
     }
 
     public void setTitle(String title) {
@@ -49,8 +59,24 @@ public class Task {
     }
 
     @Override
+    public boolean isDueSoon() {
+        return isDueSoon(getReminderDays());
+    }
+
+    @Override
+    public boolean isDueSoon(int days) {
+        return !done && DateUtil.daysLeft(dueDate) <= days;
+    }
+
+    @Override
+    public String getReminderMessage() {
+        return "!! " + getType() + ": " + title + " " + DateUtil.describeDeadline(dueDate);
+    }
+
+    @Override
     public String toString() {
         String status = done ? "[DONE]" : "[PENDING]";
-        return status + " " + type + ": " + title + " (due: " + dueDate + ")";
+        return "#" + id + " " + status + " " + getType() + ": " + title
+                + " (due: " + DateUtil.format(dueDate) + ")";
     }
 }
