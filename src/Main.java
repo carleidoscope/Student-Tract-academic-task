@@ -19,7 +19,8 @@ public class Main {
             System.out.println("4. Mark a task as done");
             System.out.println("5. View pending tasks");
             System.out.println("6. View finished tasks");
-            System.out.println("7. Exit");
+            System.out.println("7. Check reminders");
+            System.out.println("8. Exit");
             System.out.print("Choose: ");
             String choice = scanner.nextLine();
 
@@ -43,6 +44,9 @@ public class Main {
                     viewTasks("FINISHED TASKS", true);
                     break;
                 case "7":
+                    checkReminders();
+                    break;
+                case "8":
                     running = false;
                     System.out.println("Goodbye!");
                     break;
@@ -196,6 +200,22 @@ public class Main {
         }
         if (!any) {
             System.out.println("Nothing here yet.");
+        }
+    }
+
+    private static void checkReminders() {
+        System.out.println("\n--- HEADS UP! ---");
+        boolean any = false;
+        for (Subject s : subjects) {
+            for (Task t : s.getPendingTasks()) {
+                if (t.isDueSoon()) {
+                    System.out.println(s.getName() + ": " + t);
+                    any = true;
+                }
+            }
+        }
+        if (!any) {
+            System.out.println("Nothing due soon. Nice!");
         }
     }
 }
