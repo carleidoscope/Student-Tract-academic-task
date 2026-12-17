@@ -39,6 +39,26 @@ public class Subject {
         return new ArrayList<>(tasks);
     }
 
+    public ArrayList<Task> getPendingTasks() {
+        ArrayList<Task> result = new ArrayList<>();
+        for (Task t : tasks) {
+            if (!t.isDone()) {
+                result.add(t);
+            }
+        }
+        return result;
+    }
+
+    public ArrayList<Task> getFinishedTasks() {
+        ArrayList<Task> result = new ArrayList<>();
+        for (Task t : tasks) {
+            if (t.isDone()) {
+                result.add(t);
+            }
+        }
+        return result;
+    }
+
     @Override
     public String toString() {
         return name + " (Teacher: " + teacher + ")";

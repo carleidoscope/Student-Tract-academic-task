@@ -38,6 +38,10 @@ public class Task {
         this.dueDate = dueDate;
     }
 
+    public void markDone() {
+        this.done = true;
+    }
+
     @Override
     public String toString() {
         String status = done ? "[DONE]" : "[PENDING]";

@@ -16,7 +16,10 @@ public class Main {
             System.out.println("1. Add a subject");
             System.out.println("2. Add a task to a subject");
             System.out.println("3. View subjects and tasks");
-            System.out.println("4. Exit");
+            System.out.println("4. Mark a task as done");
+            System.out.println("5. View pending tasks");
+            System.out.println("6. View finished tasks");
+            System.out.println("7. Exit");
             System.out.print("Choose: ");
             String choice = scanner.nextLine();
 
@@ -31,6 +34,15 @@ public class Main {
                     viewAll();
                     break;
                 case "4":
+                    markTaskDone();
+                    break;
+                case "5":
+                    viewTasks("PENDING TASKS", false);
+                    break;
+                case "6":
+                    viewTasks("FINISHED TASKS", true);
+                    break;
+                case "7":
                     running = false;
                     System.out.println("Goodbye!");
                     break;
@@ -123,6 +135,49 @@ public class Main {
                     System.out.println("  " + t);
                 }
             }
+        }
+    }
+
+    private static void markTaskDone() {
+        Subject subject = pickSubject();
+        if (subject == null) {
+            return;
+        }
+
+        ArrayList<Task> pending = subject.getPendingTasks();
+        if (pending.isEmpty()) {
+            System.out.println("No pending tasks in this subject.");
+            return;
+        }
+
+        for (int i = 0; i < pending.size(); i++) {
+            System.out.println((i + 1) + ". " + pending.get(i));
+        }
+        System.out.print("Which task is done? ");
+        int index = readChoice(pending.size());
+        if (index == -1) {
+            return;
+        }
+
+        pending.get(index).markDone();
+        System.out.println("Nice! Task marked as done.");
+    }
+
+    private static void viewTasks(String heading, boolean showDone) {
+        System.out.println("\n--- " + heading + " ---");
+        boolean any = false;
+        for (Subject s : subjects) {
+            ArrayList<Task> list = showDone ? s.getFinishedTasks() : s.getPendingTasks();
+            if (!list.isEmpty()) {
+                System.out.println(s.getName() + ":");
+                for (Task t : list) {
+                    System.out.println("  " + t);
+                }
+                any = true;
+            }
+        }
+        if (!any) {
+            System.out.println("Nothing here yet.");
         }
     }
 }
