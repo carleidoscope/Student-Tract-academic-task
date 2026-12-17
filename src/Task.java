@@ -5,10 +5,12 @@ public class Task {
     private String title;
     private LocalDate dueDate;
     private boolean done;
+    private String type;
 
-    public Task(String title, LocalDate dueDate) {
+    public Task(String title, LocalDate dueDate, String type) {
         setTitle(title);
         setDueDate(dueDate);
+        this.type = type;
         this.done = false;
     }
 
@@ -22,6 +24,10 @@ public class Task {
 
     public boolean isDone() {
         return done;
+    }
+
+    public String getType() {
+        return type;
     }
 
     public void setTitle(String title) {
@@ -45,6 +51,6 @@ public class Task {
     @Override
     public String toString() {
         String status = done ? "[DONE]" : "[PENDING]";
-        return status + " " + title + " (due: " + dueDate + ")";
+        return status + " " + type + ": " + title + " (due: " + dueDate + ")";
     }
 }

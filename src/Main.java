@@ -108,10 +108,28 @@ public class Main {
         String title = scanner.nextLine();
         System.out.print("Due date (yyyy-MM-dd): ");
         String dateInput = scanner.nextLine();
+        System.out.println("Type: 1. Quiz  2. Performance Task  3. Activity");
+        System.out.print("Choose type: ");
+        String typeChoice = scanner.nextLine();
 
         try {
             LocalDate dueDate = LocalDate.parse(dateInput);
-            subject.addTask(new Task(title, dueDate));
+            Task task;
+            switch (typeChoice) {
+                case "1":
+                    task = new Quiz(title, dueDate);
+                    break;
+                case "2":
+                    task = new PerformanceTask(title, dueDate);
+                    break;
+                case "3":
+                    task = new Activity(title, dueDate);
+                    break;
+                default:
+                    System.out.println("Invalid type.");
+                    return;
+            }
+            subject.addTask(task);
             System.out.println("Task added to " + subject.getName() + "!");
         } catch (DateTimeParseException e) {
             System.out.println("Invalid date. Use the format yyyy-MM-dd.");
