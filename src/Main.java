@@ -7,6 +7,7 @@ public class Main {
 
     private static Scanner scanner = new Scanner(System.in);
     private static ArrayList<Subject> subjects = new ArrayList<>();
+    private static ArrayList<Goal> goals = new ArrayList<>();
 
     public static void main(String[] args) {
         boolean running = true;
@@ -24,7 +25,8 @@ public class Main {
             System.out.println("5. View pending tasks");
             System.out.println("6. View finished tasks");
             System.out.println("7. Check reminders");
-            System.out.println("8. Exit");
+            System.out.println("8. Goals board");
+            System.out.println("9. Exit");
             System.out.print("Choose: ");
             String choice = scanner.nextLine();
 
@@ -51,6 +53,9 @@ public class Main {
                     checkReminders();
                     break;
                 case "8":
+                    goalsBoard();
+                    break;
+                case "9":
                     running = false;
                     System.out.println("Goodbye!");
                     break;
@@ -208,26 +213,35 @@ public class Main {
         }
     }
 
-    // Overloaded: default windows
+    // Tasks AND goals, both seen as Remindable
     private static ArrayList<Remindable> collectDueSoon() {
         ArrayList<Remindable> all = new ArrayList<>();
         for (Subject s : subjects) {
             all.addAll(s.getDueSoon());
         }
+        for (Goal g : goals) {
+            if (g.isDueSoon()) {
+                all.add(g);
+            }
+        }
         return all;
     }
 
-    // Overloaded: custom window
     private static ArrayList<Remindable> collectDueSoon(int days) {
         ArrayList<Remindable> all = new ArrayList<>();
         for (Subject s : subjects) {
             all.addAll(s.getDueSoon(days));
         }
+        for (Goal g : goals) {
+            if (g.isDueSoon(days)) {
+                all.add(g);
+            }
+        }
         return all;
     }
 
     private static void checkReminders() {
-        System.out.print("Days window (press Enter to use each task's own window): ");
+        System.out.print("Days window (press Enter to use each item's own window): ");
         String input = scanner.nextLine().trim();
 
         Integer days = null;
@@ -250,5 +264,81 @@ public class Main {
                 System.out.println(r.getReminderMessage());
             }
         }
+    }
+
+    private static void goalsBoard() {
+        boolean back = false;
+        while (!back) {
+            System.out.println("\n--- GOALS BOARD ---");
+            showGoals();
+            System.out.println("1. Add a goal");
+            System.out.println("2. Tick off a goal");
+            System.out.println("3. Back");
+            System.out.print("Choose: ");
+            String choice = scanner.nextLine();
+
+            switch (choice) {
+                case "1":
+                    addGoal();
+                    break;
+                case "2":
+                    tickGoal();
+                    break;
+                case "3":
+                    back = true;
+                    break;
+                default:
+                    System.out.println("Invalid choice.");
+            }
+        }
+    }
+
+    private static void showGoals() {
+        if (goals.isEmpty()) {
+            System.out.println("No goals yet. Set one!");
+            return;
+        }
+        int doneCount = 0;
+        for (int i = 0; i < goals.size(); i++) {
+            System.out.println((i + 1) + ". " + goals.get(i));
+            if (goals.get(i).isDone()) {
+                doneCount++;
+            }
+        }
+        System.out.println("Progress: " + doneCount + " of " + goals.size() + " done");
+    }
+
+    private static void addGoal() {
+        System.out.print("Your goal (example: Get an average of 98 by December): ");
+        String text = scanner.nextLine();
+        System.out.print("Deadline yyyy-MM-dd (press Enter to skip): ");
+        String dateInput = scanner.nextLine().trim();
+
+        try {
+            if (dateInput.isEmpty()) {
+                goals.add(new Goal(text));
+            } else {
+                goals.add(new Goal(text, LocalDate.parse(dateInput)));
+            }
+            System.out.println("Goal added. You've got this!");
+        } catch (DateTimeParseException e) {
+            System.out.println("Invalid date. Use the format yyyy-MM-dd.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    private static void tickGoal() {
+        if (goals.isEmpty()) {
+            System.out.println("No goals to tick off.");
+            return;
+        }
+        System.out.print("Which goal number did you achieve? ");
+        int index = readChoice(goals.size());
+        if (index == -1) {
+            return;
+        }
+        goals.get(index).markDone();
+        System.out.println("Goal achieved. Great job!");
     }
 }
